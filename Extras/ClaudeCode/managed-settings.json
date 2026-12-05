@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(//home/JackrabbitRelay2/Config/**)",
+      "Edit(//home/JackrabbitRelay2/Config/**)",
+      "Bash(sudo *)",
+      "Bash(su *)"
+    ],
+    "ask": [
+      "Bash(systemctl *)",
+      "Bash(crontab *)",
+      "Bash(kill *)",
+      "Bash(pkill *)",
+      "Bash(git push *)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  }
+}
