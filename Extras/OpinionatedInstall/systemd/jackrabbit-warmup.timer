@@ -1,0 +1,9 @@
+[Unit]
+Description=Repeat the Jackrabbit Relay warm-up every 15 minutes
+
+[Timer]
+OnUnitActiveSec=15min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

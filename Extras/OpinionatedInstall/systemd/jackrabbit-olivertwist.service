@@ -1,0 +1,20 @@
+[Unit]
+Description=Jackrabbit OliverTwist (conditional order processor, 5 processes)
+After=jackrabbit-dlm.service jackrabbit-relay.service
+Requires=jackrabbit-dlm.service
+
+[Service]
+ExecStart=/home/RAPMD/bin/python3 /home/JackrabbitRelay2/Base/JackrabbitOliverTwist 5
+Environment=PATH=/home/RAPMD/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/home/JackrabbitRelay2/Base
+Restart=always
+RestartSec=5
+CPUAffinity=1
+# Stop only the main process, gently (as StartJackrabbit does). Order processes
+# it has started keep running and finish, rather than being killed mid-order.
+KillMode=process
+KillSignal=SIGINT
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

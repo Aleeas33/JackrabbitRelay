@@ -1,0 +1,24 @@
+[Unit]
+Description=Jackrabbit Relay (webhook server, port 1815)
+After=network-online.target jackrabbit-dlm.service
+Wants=network-online.target
+Requires=jackrabbit-dlm.service
+
+[Service]
+ExecStart=/home/RAPMD/bin/python3 /home/JackrabbitRelay2/Base/JackrabbitRelay 1815
+Environment=PATH=/home/RAPMD/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/home/JackrabbitRelay2/Base
+Restart=always
+RestartSec=5
+CPUAffinity=1
+# Stop only the main process, gently (as StartJackrabbit does). Order processes
+# it has started keep running and finish, rather than being killed mid-order.
+KillMode=process
+KillSignal=SIGINT
+TimeoutStopSec=30
+Nice=-5
+IOSchedulingClass=best-effort
+IOSchedulingPriority=0
+
+[Install]
+WantedBy=multi-user.target
