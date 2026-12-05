@@ -1,0 +1,22 @@
+[Unit]
+Description=Jackrabbit Relay warm-up (load order libraries into memory)
+# TradingView cancels a webhook after 3 s. The first order process after a
+# boot or a long quiet spell reads Python and the broker libraries from disk
+# and can take about 4 s; later ones take under 1 s. This loads the same
+# modules an OANDA order loads, so the first real alert finds them cached.
+# It only imports modules: no order, no Config read, no broker contact.
+After=jackrabbit-dlm.service jackrabbit-relay.service
+Wants=jackrabbit-dlm.service
+
+[Service]
+Type=oneshot
+Environment=PATH=/home/RAPMD/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/home/JackrabbitRelay2/Base
+ExecStart=/home/RAPMD/bin/python3 -c "import sys; sys.path += ['/home/JackrabbitRelay2/Base/Library', '/home/JackrabbitDLM']; import JRRsupport, JackrabbitRelay, JRRoanda, DLMLocker; print('warm-up done')"
+# Stay off Relay's core, and lowest priority
+CPUAffinity=0
+Nice=19
+IOSchedulingClass=idle
+
+[Install]
+WantedBy=multi-user.target

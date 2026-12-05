@@ -1,0 +1,20 @@
+[Unit]
+Description=Jackrabbit DLM lock and data manager (127.0.0.1:37373)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Environment=PATH=/home/RAPMD/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+WorkingDirectory=/home/JackrabbitDLM
+ExecStart=/home/RAPMD/bin/python3 /home/JackrabbitDLM/JackrabbitDLM 127.0.0.1 37373
+# Count as started only once the port accepts connections. Relay and
+# OliverTwist start after this, so no process can start while DLM is not
+# answering (JRRsupport picks its lock client once, at process start).
+ExecStartPost=/bin/bash -c 'for i in $$(seq 100); do (exec 3<>/dev/tcp/127.0.0.1/37373) 2>/dev/null && exit 0; sleep 0.1; done; exit 1'
+TimeoutStartSec=30
+Restart=always
+RestartSec=5
+CPUAffinity=1
+
+[Install]
+WantedBy=multi-user.target
