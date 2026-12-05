@@ -25,7 +25,23 @@ fi
 OFS=`stat --printf="%s" install`
 
 mkdir -p $BaseDir > /dev/null 2>&1
-git pull https://github.com/rapmd73/JackrabbitRelay
+# Pull from the clone's own remote and branch (a fork stays on its fork and
+# branch). Run git as the clone's owner: git refuses a repository owned by
+# someone else, which root hits when the clone belongs to a normal user.
+# Fast-forward only, so a local change is never merged into the install.
+# The nopull re-run below skips this; the pull already happened.
+if [ x$1 != 'xnopull' ] ; then
+    Owner=`stat --printf="%U" .`
+    if [ "$Owner" != "`id -un`" ] ; then
+        runuser -u $Owner -- git pull --ff-only
+    else
+        git pull --ff-only
+    fi
+    if [ $? -ne 0 ] ; then
+        echo git pull failed. Nothing was installed.
+        exit 1
+    fi
+fi
 cp * /home/JackrabbitRelay2 > /dev/null 2>&1
 /home/GitHub/JackrabbitRelay/UpdatePlaceOrder
 
